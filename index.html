@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Engineering Teaching Manual</title>
+
+  <!-- =====================================================================
+       EMBEDDED CSS
+  ====================================================================== -->
+  <style>
+    /* ── Design Tokens ───────────────────────────────────────────────── */
+    :root {
+      --font-display: 'Georgia', 'Times New Roman', serif;
+      --font-body:    system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-mono:    'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+
+      --toc-width: 260px;
+      --header-h:  60px;
+
+      --transition: 0.2s ease;
+    }
+
+    /* ── Dark Theme (default) ────────────────────────────────────────── */
+    [data-theme="dark"] {
+      --bg:           #0f1117;
+      --bg-surface:   #161b27;
+      --bg-elevated:  #1e2535;
+      --bg-code:      #0d1117;
+      --bg-toc:       #111622;
+
+      --border:       #2a3349;
+      --border-light: #1e2a3f;
+
+      --text-primary:   #e2e8f4;
+      --text-secondary: #8a97b0;
+      --text-muted:     #4a5568;
+      --text-code:      #79c0ff;
+
+      --accent:         #6c8eff;
+      --accent-dim:     #3b4f8c;
+      --accent-glow:    rgba(108,142,255,0.15);
+
+      --kw:   #ff7b72;   /* keywords */
+      --str:  #a5d6ff;   /* strings  */
+      --fn:   #d2a8ff;   /* functions */
+      --cm:   #8b949e;   /* comments */
+      --num:  #79c0ff;   /* numbers  */
+      --op:   #ffa657;   /* operators / decorators */
+      --cls:  #ffa657;   /* class names */
+
+      --callout-note-bg:    #0d1f33;
+      --callout-note-bd:    #1e4a7a;
+      --callout-note-text:  #79b8ff;
+      --callout-tip-bg:     #0d2218;
+      --callout-tip-bd:     #1e5c3a;
+      --callout-tip-text:   #56d364;
+      --callout-warn-bg:    #2d1f00;
+      --callout-warn-bd:    #7a4f00;
+      --callout-warn-text:  #e3b341;
+
+      --table-head-bg: #1a2236;
+      --table-row-odd: #161b27;
+      --table-row-even:#1a2236;
+      --table-border:  #2a3349;
+    }
+
+    /* ── Light Theme ─────────────────────────────────────────────────── */
+    [data-theme="light"] {
+      --bg:           #f8f9fc;
+      --bg-surface:   #ffffff;
+      --bg-elevated:  #f0f4fc;
+      --bg-code:      #f6f8fa;
+      --bg-toc:       #ffffff;
+
+      --border:       #d0d7e3;
+      --border-light: #e8ecf4;
+
+      --text-primary:   #1a202c;
+      --text-secondary: #4a5568;
+      --text-muted:     #a0aec0;
+      --text-code:      #0550ae;
+
+      --accent:         #3b5bdb;
+      --accent-dim:     #cdd5f6;
+      --accent-glow:    rgba(59,91,219,0.08);
+
+      --kw:   #d73a49;
+      --str:  #032f62;
+      --fn:   #6f42c1;
+      --cm:   #6a737d;
+      --num:  #005cc5;
+      --op:   #e36209;
+      --cls:  #e36209;
+
+      --callout-note-bg:    #dbeafe;
+      --callout-note-bd:    #93c5fd;
+      --callout-note-text:  #1e40af;
+      --callout-tip-bg:     #d1fae5;
+      --callout-tip-bd:     #6ee7b7;
+      --callout-tip-text:   #065f46;
+      --callout-warn-bg:    #fef3c7;
+      --callout-warn-bd:    #fcd34d;
+      --callout-warn-text:  #92400e;
+
+      --table-head-bg: #eef2ff;
+      --table-row-odd: #ffffff;
+      --table-row-even:#f5f7ff;
+      --table-border:  #d0d7e3;
+    }
+
+    /* ── Reset & Base ────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text-primary);
+      line-height: 1.7;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    /* ── Top Header Bar ──────────────────────────────────────────────── */
+    .site-header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--header-h);
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+      z-index: 100;
+      gap: 1rem;
+    }
+
+    .site-header__brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .site-header__brand .badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.65rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    /* ── Theme Toggle ────────────────────────────────────────────────── */
+    .theme-toggle {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px 4px 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+    .theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+    .theme-toggle .icon { font-size: 1rem; }
+
+    /* TOC toggle for mobile */
+    .toc-toggle {
+      display: none;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 1rem;
+      color: var(--text-secondary);
+    }
+
+    /* ── Layout ──────────────────────────────────────────────────────── */
+    .layout {
+      display: flex;
+      padding-top: var(--header-h);
+      min-height: 100vh;
+    }
+
+    /* ── Sidebar / TOC ───────────────────────────────────────────────── */
+    .toc-sidebar {
+      position: fixed;
+      top: var(--header-h);
+      left: 0;
+      width: var(--toc-width);
+      height: calc(100vh - var(--header-h));
+      background: var(--bg-toc);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 1.5rem 0 2rem;
+      transition: transform var(--transition);
+      z-index: 50;
+    }
+
+    .toc-sidebar::-webkit-scrollbar { width: 4px; }
+    .toc-sidebar::-webkit-scrollbar-track { background: transparent; }
+    .toc-sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .toc-header {
+      padding: 0 1.25rem 0.75rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-light);
+      margin-bottom: 0.5rem;
+    }
+
+    .toc-list { list-style: none; }
+
+    .toc-list a {
+      display: block;
+      padding: 0.35rem 1.25rem;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      border-left: 2px solid transparent;
+      transition: all var(--transition);
+      line-height: 1.4;
+    }
+    .toc-list a:hover,
+    .toc-list a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-glow);
+    }
+    .toc-list .toc-sub { padding-left: 2rem; font-size: 0.78rem; }
+    .toc-list .toc-sub2 { padding-left: 2.75rem; font-size: 0.75rem; }
+
+    /* ── Main Content ────────────────────────────────────────────────── */
+    .main-content {
+      margin-left: var(--toc-width);
+      flex: 1;
+      min-width: 0;
+      padding: 3rem 2rem 5rem;
+      max-width: calc(var(--toc-width) + 860px);
+    }
+
+    /* ── Typography ──────────────────────────────────────────────────── */
+    .content h1 {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text-primary);
+      margin-bottom: 0.4rem;
+    }
+
+    .content .subtitle {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      margin-bottom: 2rem;
+      font-style: italic;
+    }
+
+    .content h2 {
+      font-size: clamp(1.3rem, 3vw, 1.7rem);
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 3rem 0 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--border);
+      scroll-margin-top: calc(var(--header-h) + 1rem);
+    }
+    .content h2 .section-num {
+      color: var(--accent);
+      margin-right: 0.3em;
+    }
+
+    .content h3 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin: 2rem 0 0.75rem;
+      scroll-margin-top: calc(var(--header-h) + 1rem);
+    }
+
+    .content h4 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin: 1.5rem 0 0.5rem;
+      scroll-margin-top: calc(var(--header-h) + 1rem);
+    }
+
+    .content p { margin-bottom: 1rem; }
+
+    .content a { color: var(--accent); text-decoration: none; }
+    .content a:hover { text-decoration: underline; }
+
+    .content ul, .content ol {
+      padding-left: 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .content li { margin-bottom: 0.35rem; }
+
+    .content strong { font-weight: 700; color: var(--text-primary); }
+    .content em { font-style: italic; color: var(--text-secondary); }
+
+    /* Inline code */
+    .content code {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      background: var(--bg-elevated);
+      color: var(--text-code);
+      padding: 0.1em 0.4em;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+    }
+
+    /* ── Code Blocks ─────────────────────────────────────────────────── */
+    .code-block-wrap {
+      position: relative;
+      margin: 1.25rem 0;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .code-block-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-elevated);
+      padding: 0.5rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .code-lang {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .copy-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px 10px;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .copy-btn.copied { border-color: #56d364; color: #56d364; }
+
+    pre {
+      background: var(--bg-code);
+      padding: 1.1rem 1.25rem;
+      overflow-x: auto;
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+      line-height: 1.65;
+    }
+    pre::-webkit-scrollbar { height: 5px; }
+    pre::-webkit-scrollbar-track { background: transparent; }
+    pre::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: inherit;
+      color: var(--text-primary);
+      border-radius: 0;
+    }
+
+    /* ASCII / plain pre (no language) */
+    .code-block-wrap.plain pre code { color: var(--text-secondary); }
+
+    /* ── CSS Syntax Highlighting ─────────────────────────────────────── */
+    .kw  { color: var(--kw);  font-weight: 600; }   /* keywords */
+    .str { color: var(--str); }                      /* strings */
+    .fn  { color: var(--fn);  }                      /* function names */
+    .cm  { color: var(--cm);  font-style: italic; }  /* comments */
+    .num { color: var(--num); }                      /* numbers/builtins */
+    .op  { color: var(--op);  }                      /* operators / decorators */
+    .cls { color: var(--cls); font-weight: 600; }    /* class names */
+
+    /* ── HR ──────────────────────────────────────────────────────────── */
+    .content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2.5rem 0;
+    }
+
+    /* ── Callout Boxes ───────────────────────────────────────────────── */
+    .callout {
+      border-left: 4px solid;
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: 0.9rem 1.1rem;
+      margin: 1.25rem 0;
+      font-size: 0.92rem;
+    }
+    .callout-note  { background: var(--callout-note-bg); border-color: var(--callout-note-bd); color: var(--callout-note-text); }
+    .callout-tip   { background: var(--callout-tip-bg);  border-color: var(--callout-tip-bd);  color: var(--callout-tip-text); }
+    .callout-warn  { background: var(--callout-warn-bg); border-color: var(--callout-warn-bd); color: var(--callout-warn-text); }
+
+    .callout .callout-icon { font-size: 1rem; margin-right: 0.4em; }
+    .callout p { margin: 0; }
+    .callout strong { color: inherit; }
+    .callout code { background: rgba(0,0,0,0.15); border: none; color: inherit; }
+
+    /* ── Tables ──────────────────────────────────────────────────────── */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1.25rem 0;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--table-border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    thead th {
+      background: var(--table-head-bg);
+      color: var(--text-primary);
+      font-weight: 600;
+      padding: 0.7rem 1rem;
+      text-align: left;
+      border-bottom: 2px solid var(--table-border);
+      white-space: nowrap;
+    }
+
+    tbody tr:nth-child(odd)  { background: var(--table-row-odd); }
+    tbody tr:nth-child(even) { background: var(--table-row-even); }
+    tbody tr:hover { background: var(--accent-glow); }
+
+    tbody td {
+      padding: 0.6rem 1rem;
+      border-bottom: 1px solid var(--table-border);
+      vertical-align: top;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody td code { font-size: 0.8rem; }
+
+    /* ── Hero intro section ──────────────────────────────────────────── */
+    .hero {
+      background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-elevated) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2rem 2rem 1.75rem;
+      margin-bottom: 2.5rem;
+    }
+    .hero h1 { margin-bottom: 0.35rem; }
+    .hero .subtitle { margin-bottom: 1.25rem; }
+    .hero .tag-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .hero .tag {
+      font-size: 0.75rem;
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-weight: 600;
+    }
+
+    /* ── Script cards for overview section ───────────────────────────── */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin: 1.25rem 0;
+    }
+
+    .script-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.1rem 1.25rem;
+      transition: border-color var(--transition);
+    }
+    .script-card:hover { border-color: var(--accent); }
+
+    .script-card .card-icon { font-size: 1.6rem; margin-bottom: 0.5rem; }
+    .script-card .card-name {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 0.3rem;
+    }
+    .script-card .card-role {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.3rem;
+    }
+    .script-card .card-analogy {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ── ETL badge table ─────────────────────────────────────────────── */
+    .etl-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+    .etl-badge {
+      flex: 1;
+      min-width: 160px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1rem;
+      text-align: center;
+    }
+    .etl-badge .letter {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 0.25rem;
+    }
+    .etl-badge .word { font-weight: 700; font-size: 0.9rem; color: var(--text-primary); }
+    .etl-badge .desc { font-size: 0.78rem; color: var(--text-secondary); margin-top: 0.25rem; }
+
+    /* ── Back to Top button ──────────────────────────────────────────── */
+    .back-to-top {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition), transform var(--transition);
+      z-index: 200;
+    }
+    .back-to-top.visible { opacity: 1; pointer-events: auto; }
+    .back-to-top:hover { transform: translateY(-3px); }
+
+    /* ── Responsive ──────────────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .toc-sidebar {
+        transform: translateX(-100%);
+      }
+      .toc-sidebar.open {
+        transform: translateX(0);
+        box-shadow: 4px 0 24px rgba(0,0,0,0.3);
+      }
+      .main-content {
+        margin-left: 0;
+        padding: 1.75rem 1.1rem 4rem;
+      }
+      .toc-toggle { display: flex; align-items: center; gap: 6px; }
+      .back-to-top { bottom: 1.25rem; right: 1.25rem; }
+    }
+
+    @media (max-width: 480px) {
+      .etl-badge { min-width: 100%; }
+      .card-grid { grid-template-columns: 1fr; }
+      pre { font-size: 0.76rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+      html { scroll-behavior: auto; }
+    }
+
+    /* ── TOC overlay (mobile) ────────────────────────────────────────── */
+    .toc-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 40;
+    }
+    .toc-overlay.open { display: block; }
+
+    /* ── Misc ────────────────────────────────────────────────────────── */
+    .section-badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: var(--accent-dim);
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 0.5rem;
+    }
+
+    img { max-width: 100%; height: auto; border-radius: var(--radius-md); }
+
+    /* ── Footer ──────────────────────────────────────────────────────── */
+    .site-footer {
+      margin-top: 4rem;
+      padding: 1.5rem 0;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ======================================================================
+     HEADER
+====================================================================== -->
+<header class="site-header">
+  <a class="site-header__brand" href="#top">
+    <span>🗄️</span>
+    <span>Data Engineering Manual</span>
+    <span class="badge">ETL</span>
+  </a>
+  <div class="header-controls">
+    <button class="toc-toggle" id="tocToggle" aria-label="Toggle table of contents">
+      ☰ Contents
+    </button>
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle light/dark mode">
+      <span class="icon" id="themeIcon">☀️</span>
+      <span id="themeLabel">Light</span>
+    </button>
+  </div>
+</header>
+
+<!-- TOC overlay (mobile backdrop) -->
+<div class="toc-overlay" id="tocOverlay"></div>
+
+<!-- ======================================================================
+     SIDEBAR — TABLE OF CONTENTS
+====================================================================== -->
+<nav class="toc-sidebar" id="tocSidebar" aria-label="Table of Contents">
+  <div class="toc-header">Table of Contents</div>
+  <ul class="toc-list">
+    <li><a href="#top">Introduction</a></li>
+    <li><a href="#sec-big-picture">1. The Big Picture</a></li>
+    <li><a href="#sec-how-together">2. How the Scripts Work Together</a></li>
+    <li><a href="#sec-transformer">3. The Transformer</a></li>
+    <li class="toc-sub"><a href="#t-why">The Why</a></li>
+    <li class="toc-sub"><a href="#t-start">Starting Point</a></li>
+    <li class="toc-sub"><a href="#t-breakdown">Block-by-Block</a></li>
+    <li class="toc-sub toc-sub2"><a href="#t-b1">Block 1 — Orchestrator</a></li>
+    <li class="toc-sub toc-sub2"><a href="#t-b2">Block 2 — Column Names</a></li>
+    <li class="toc-sub toc-sub2"><a href="#t-b3">Block 3 — Duplicates</a></li>
+    <li class="toc-sub toc-sub2"><a href="#t-b4">Block 4 — Missing Values</a></li>
+    <li class="toc-sub toc-sub2"><a href="#t-b5">Block 5 — Data Types</a></li>
+    <li class="toc-sub toc-sub2"><a href="#t-b6">Block 6 — Audit Columns</a></li>
+    <li><a href="#sec-pipeline">4. The Pipeline</a></li>
+    <li class="toc-sub"><a href="#p-why">The Why</a></li>
+    <li class="toc-sub"><a href="#p-start">Starting Point</a></li>
+    <li class="toc-sub"><a href="#p-breakdown">Block-by-Block</a></li>
+    <li class="toc-sub toc-sub2"><a href="#p-b1">Block 1 — Logging</a></li>
+    <li class="toc-sub toc-sub2"><a href="#p-b2">Block 2 — Config</a></li>
+    <li class="toc-sub toc-sub2"><a href="#p-b3">Block 3 — Metadata Table</a></li>
+    <li class="toc-sub toc-sub2"><a href="#p-b4">Block 4 — Already Loaded</a></li>
+    <li class="toc-sub toc-sub2"><a href="#p-b5">Block 5 — Scan Files</a></li>
+    <li class="toc-sub toc-sub2"><a href="#p-b6">Block 6 — Process Loop</a></li>
+    <li><a href="#sec-scheduler">5. The Scheduler</a></li>
+    <li class="toc-sub"><a href="#s-why">The Why</a></li>
+    <li class="toc-sub"><a href="#s-start">Starting Point</a></li>
+    <li class="toc-sub"><a href="#s-breakdown">Block-by-Block</a></li>
+    <li class="toc-sub toc-sub2"><a href="#s-b1">Block 1 — Wrapper</a></li>
+    <li class="toc-sub toc-sub2"><a href="#s-b2">Block 2 — Schedule</a></li>
+    <li class="toc-sub toc-sub2"><a href="#s-b3">Block 3 — Infinite Loop</a></li>
+    <li><a href="#sec-endpoint">6. Full System Flow</a></li>
+    <li class="toc-sub"><a href="#e-steps">Step-by-Step</a></li>
+    <li class="toc-sub"><a href="#e-db">Database Output</a></li>
+    <li class="toc-sub"><a href="#e-design">Design Decisions</a></li>
+  </ul>
+</nav>
+
+<!-- ======================================================================
+     MAIN CONTENT
+====================================================================== -->
+<div class="layout">
+  <main class="main-content" id="top">
+    <div class="content">
+
+      <!-- ── Hero ──────────────────────────────────────────────────────── -->
+      <div class="hero">
+        <h1>Data Engineering Teaching Manual</h1>
+        <p class="subtitle">Understanding a Python ETL Pipeline: Pipeline, Scheduler &amp; Transformer</p>
+        <div class="tag-row">
+          <span class="tag">Python</span>
+          <span class="tag">ETL Pipeline</span>
+          <span class="tag">pandas</span>
+          <span class="tag">SQLAlchemy</span>
+          <span class="tag">SQLite</span>
+          <span class="tag">Beginner Friendly</span>
+        </div>
+      </div>
+
+      <div class="callout callout-note">
+        <p><span class="callout-icon">📖</span><strong>Who this is for:</strong> Complete beginners who want to understand how a real-world data pipeline works, step by step.</p>
+      </div>
+
+      <hr>
+
+      <!-- ================================================================
+           SECTION 1 — THE BIG PICTURE
+      ================================================================= -->
+      <h2 id="sec-big-picture"><span class="section-num">1.</span> The Big Picture: What Are We Building?</h2>
+
+      <p>Imagine you work at a company that receives new sales data every week as CSV files. Your job is to:</p>
+
+      <ol>
+        <li><strong>Pick up</strong> the new files</li>
+        <li><strong>Clean and standardise</strong> the data (remove duplicates, fix column names, fill blanks)</li>
+        <li><strong>Store</strong> the clean data in a database</li>
+        <li><strong>Never re-process</strong> a file you've already done</li>
+        <li><strong>Do all of this automatically</strong>, without anyone pressing a button</li>
+      </ol>
+
+      <p>That's exactly what this project does. It is a classic <strong>ETL pipeline</strong>:</p>
+
+      <div class="etl-row">
+        <div class="etl-badge">
+          <div class="letter">E</div>
+          <div class="word">Extract</div>
+          <div class="desc">Read raw CSV files from a folder</div>
+        </div>
+        <div class="etl-badge">
+          <div class="letter">T</div>
+          <div class="word">Transform</div>
+          <div class="desc">Clean and standardise the data</div>
+        </div>
+        <div class="etl-badge">
+          <div class="letter">L</div>
+          <div class="word">Load</div>
+          <div class="desc">Save the clean data into a SQLite database</div>
+        </div>
+      </div>
+
+      <p>The three scripts each handle one responsibility:</p>
+
+      <div class="card-grid">
+        <div class="script-card">
+          <div class="card-icon">🧹</div>
+          <div class="card-name">transform.py</div>
+          <div class="card-role">Cleans the data</div>
+          <div class="card-analogy">A dishwasher — takes dirty dishes, returns clean ones</div>
+        </div>
+        <div class="script-card">
+          <div class="card-icon">🏭</div>
+          <div class="card-name">pipeline.py</div>
+          <div class="card-role">Orchestrates the ETL process</div>
+          <div class="card-analogy">A factory floor manager — directs the whole operation</div>
+        </div>
+        <div class="script-card">
+          <div class="card-icon">⏰</div>
+          <div class="card-name">scheduler.py</div>
+          <div class="card-role">Triggers the pipeline on a schedule</div>
+          <div class="card-analogy">An alarm clock — wakes the factory up at the right time</div>
+        </div>
+      </div>
+
+      <hr>
+
+      <!-- ================================================================
+           SECTION 2 — HOW THEY WORK TOGETHER
+      ================================================================= -->
+      <h2 id="sec-how-together"><span class="section-num">2.</span> How the Three Scripts Work Together</h2>
+
+      <div class="code-block-wrap plain">
+        <div class="code-block-header">
+          <span class="code-lang">diagram</span>
+        </div>
+        <pre><code>┌─────────────────────────────────────────────────────┐
+│                   scheduler.py                       │
+│   "Every Monday at 8AM, start the pipeline"         │
+└─────────────────────┬───────────────────────────────┘
+                      │ calls run_pipeline()
+                      ▼
+┌─────────────────────────────────────────────────────┐
+│                   pipeline.py                        │
+│   1. Check which CSV files are NEW                  │
+│   2. For each new file:                             │
+│      a. Read it                                     │
+│      b. Send to transform.py  ──────────────────┐   │
+│      c. Save clean data to database             │   │
+│      d. Record success/failure in metadata      │   │
+└─────────────────────────────────────────────────┼───┘
+                                                  │
+                      ┌───────────────────────────┘
+                      ▼
+┌─────────────────────────────────────────────────────┐
+│                   transform.py                       │
+│   - Clean column names                              │
+│   - Remove duplicate rows                          │
+│   - Handle missing values                          │
+│   - Fix data types (dates, numbers)                │
+│   - Add audit columns (loaded_at, source_file)     │
+└─────────────────────────────────────────────────────┘</code></pre>
+      </div>
+
+      <hr>
+
+      <!-- ================================================================
+           SECTION 3 — THE TRANSFORMER
+      ================================================================= -->
+      <h2 id="sec-transformer"><span class="section-num">3.</span> Script 1: The Transformer (<code>transform.py</code>)</h2>
+
+      <!-- The Why -->
+      <h3 id="t-why">The Why</h3>
+
+      <p>Before we can use raw data, it almost always needs cleaning. Real-world CSVs are messy:</p>
+      <ul>
+        <li>Columns might be called <code>"First Name "</code> (with a trailing space) in one file and <code>"first_name"</code> in another</li>
+        <li>Some rows might be exact duplicates</li>
+        <li>Some cells might be blank</li>
+        <li>Dates might be stored as plain text</li>
+        <li>Currency values might have <code>$</code> signs or commas: <code>"$1,500.00"</code></li>
+      </ul>
+      <p>The Transformer is a <strong>reusable cleaning function</strong> you can point at any DataFrame and get back something clean and consistent.</p>
+
+      <!-- Starting Point -->
+      <h3 id="t-start">The Starting Point</h3>
+      <p><strong>Input:</strong> A raw <code>pandas</code> DataFrame (loaded from a CSV file by the pipeline) and the name of the source file.</p>
+      <p><strong>Output:</strong> A cleaned, standardised DataFrame with two extra audit columns added.</p>
+      <p><strong>Dependencies:</strong></p>
+
+      <div class="code-block-wrap">
+        <div class="code-block-header">
+          <span class="code-lang">python</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code><span class="kw">import</span> logging       <span class="cm"># For writing progress messages to the log</span>
+<span class="kw">import</span> pandas <span class="kw">as</span> pd  <span class="cm"># The core data manipulation library</span>
+<span class="kw">from</span> datetime <span class="kw">import</span> datetime  <span class="cm"># For timestamping the audit column</span></code></pre>
+      </div>
+
+      <hr>
+
+      <!-- Block-by-Block -->
+      <h3 id="t-breakdown">Block-by-Block Breakdown</h3>
+
+      <!-- Block 1 -->
+      <h4 id="t-b1">Block 1 — The Orchestrator Function</h4>
+
+      <div class="code-block-wrap">
+        <div class="code-block-header">
+          <span class="code-lang">python</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code><span class="kw">def</span> <span class="fn">transform_dataframe</span>(df, source_filename=<span class="str">"unknown"</span>):
+    logger.<span class="fn">info</span>(<span class="str">"  Starting transformation..."</span>)
+    df = df.<span class="fn">copy</span>()
+    initial_rows = <span class="fn">len</span>(df)
+
+    df = <span class="fn">clean_column_names</span>(df)
+    df = <span class="fn">remove_duplicates</span>(df)
+    df = <span class="fn">handle_missing_values</span>(df)
+    df = <span class="fn">fix_data_types</span>(df)
+    df = <span class="fn">add_audit_columns</span>(df, source_filename)
+
+    logger.<span class="fn">info</span>(<span class="str">f"  Done. {initial_rows - len(df)} rows removed."</span>)
+    <span class="kw">return</span> df</code></pre>
+      </div>
+
+      <p><strong>What it does:</strong> This is the main function that the pipeline calls. It acts like a <strong>production line</strong> — it passes the DataFrame through each cleaning step in order.</p>
+      <p><strong>Key lines:</strong></p>
+      <ul>
+        <li><code>df = df.copy()</code> — Creates a new copy of the data so the original is never modified. This is a safety best practice in pandas.</li>
+        <li><code>initial_rows = len(df)</code> — Saves the row count <em>before</em> cleaning so the final log message can report how many rows were removed in total.</li>
+        <li>Each <code>df = clean_...(df)</code> line passes the DataFrame to a helper function and reassigns the result. The output of one step becomes the input of the next — like a relay race.</li>
+      </ul>
+
+      <hr>
+
+      <!-- Block 2 -->
+      <h4 id="t-b2">Block 2 — Clean Column Names</h4>
+
+      <div class="code-block-wrap">
+        <div class="code-block-header">
+          <span class="code-lang">python</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code><span class="kw">def</span> <span class="fn">clean_column_names</span>(df):
+    df.columns = (
+        df.columns
+        .<span class="fn">str.strip</span>()
+        .<span class="fn">str.lower</span>()
+        .<span class="fn">str.replace</span>(<span class="str">" "</span>, <span class="str">"_"</span>, regex=<span class="kw">False</span>)
+        .<span class="fn">str.replace</span>(<span class="str">r"[^\w]"</span>, <span class="str">"_"</span>, regex=<span class="kw">True</span>)
+    )
+    <span class="kw">return</span> df</code></pre>
+      </div>
+
+      <p><strong>What it does:</strong> Standardises all column names so they are lowercase, have no extra spaces, and use underscores instead of spaces or special characters.</p>
+      <p><strong>Why this matters:</strong> Without this, <code>"First Name "</code>, <code>"first name"</code>, and <code>"First_Name"</code> would all be treated as different columns. After this step, they all become <code>first_name</code>.</p>
+      <p><strong>Key lines:</strong></p>
+      <ul>
+        <li><code>.str.strip()</code> — Removes leading/trailing whitespace: <code>"Name "</code> → <code>"Name"</code></li>
+        <li><code>.str.lower()</code> — Makes everything lowercase: <code>"CustomerID"</code> → <code>"customerid"</code></li>
+        <li><code>.str.replace(" ", "_")</code> — Replaces spaces with underscores: <code>"first name"</code> → <code>"first_name"</code></li>
+        <li><code>.str.replace(r"[^\w]", "_", regex=True)</code> — Replaces any remaining non-word character (like <code>-</code>, <code>.</code>, <code>(</code>) with an underscore. The <code>\w</code> in regex means "word characters" (letters, digits, underscores).</li>
+      </ul>
+
+      <hr>
+
+      <!-- Block 3 -->
+      <h4 id="t-b3">Block 3 — Remove Duplicates</h4>
+
+      <div class="code-block-wrap">
+        <div class="code-block-header">
+          <span class="code-lang">python</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code><span class="kw">def</span> <span class="fn">remove_duplicates</span>(df):
+    before = <span class="fn">len</span>(df)
+    df = df.<span class="fn">drop_duplicates</span>(keep=<span class="str">"first"</span>)
+    logger.<span class="fn">info</span>(<span class="str">f"  Removed {before - len(df)} duplicate(s)"</span>)
+    <span class="kw">return</span> df</code></pre>
+      </div>
+
+      <p><strong>What it does:</strong> Removes rows that are completely identical to another row, keeping only the first occurrence.</p>
+      <p><strong>Key lines:</strong></p>
+      <ul>
+        <li><code>before = len(df)</code> — Snapshot the row count before.</li>
+        <li><code>df.drop_duplicates(keep="first")</code> — pandas built-in that removes exact duplicate rows. <code>keep="first"</code> means the first copy is kept, all subsequent ones are dropped.</li>
+        <li>The log message calculates <code>before - len(df)</code> to report how many rows were removed.</li>
+      </ul>
+
+      <hr>
+
+      <!-- Block 4 -->
+      <h4 id="t-b4">Block 4 — Handle Missing Values</h4>
+
+      <div class="code-block-wrap">
+        <div class="code-block-header">
+          <span class="code-lang">python</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code><span class="kw">def</span> <span class="fn">handle_missing_values</span>(df):
+    df = df.<span class="fn">dropna</span>(how=<span class="str">"all"</span>)
+    <span class="kw">for</span> col <span class="kw">in</span> df.columns:
+        <span class="kw">if</span> df[col].dtype == <span class="str">"object"</span>:
+            df[col] = df[col].<span class="fn">fillna</span>(<span class="str">"Unknown"</span>)
+        <span class="kw">elif</span> pd.api.types.<span class="fn">is_numeric_dtype</span>(df[col]):
+            df[col] = df[col].<span class="fn">fillna</span>(<span class="num">0</span>)
+    <span class="kw">return</span> df</code></pre>
+      </div>
+
+      <p><strong>What it does:</strong> First drops rows that are entirely empty, then fills in any remaining blank cells with a sensible default.</p>
+      <p><strong>Key lines:</strong></p>
+      <ul>
+        <li><code>df.dropna(how="all")</code> — Drops rows where <strong>every single column</strong> is null/empty. <code>how="all"</code> means "only drop if ALL values are missing" (if you used <code>how="any"</code>, it would drop a row if even one cell was empty — too aggressive).</li>
+        <li><code>df[col].dtype == "object"</code> — In pandas, text columns have dtype <code>"object"</code>. These get filled with the string <code>"Unknown"</code>.</li>
+        <li><code>pd.api.types.is_numeric_dtype(df[col])</code> — Checks if a column holds numbers. These get filled with <code>0</code>.</li>
+      </ul>
+
+      <hr>
+
+      <!-- Block 5 -->
+      <h4 id="t-b5">Block 5 — Fix Data Types</h4>
+
+      <div class="code-block-wrap">
+        <div class="code-block-header">
+          <span class="code-lang">python</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code><span class="kw">def</span> <span class="fn">fix_data_types</span>(df):
+    <span class="kw">for</span> col <span class="kw">in</span> df.columns:
+        <span class="kw">if</span> <span class="fn">any</span>(k <span class="kw">in</span> col <span class="kw">for</span> k <span class="kw">in</span> [<span class="str">"date"</span>, <span class="str">"time"</span>]):
+            df[col] = pd.<span class="fn">to_datetime</span>(df[col], errors=<span class="str">"coerce"</span>, format=<span class="str">'mixed'</span>)
+        <span class="kw">elif</span> <span class="fn">any</span>(k <span class="kw">in</span> col <span class="kw">for</span> k <span class="kw">in</span> [<span class="str">"amount"</span>, <span class="str">"price"</span>, <span class="str">"salary"</span>, <span class="str">"revenue"</span>,
+                                        <span class="str">"cost"</span>, <span class="str">"qty"</span>, <span class="str">"quantity"</span>, <span class="str">"total"</span>]):
+            <span class="kw">if</span> df[col].dtype == <span class="str">"object"</span>:
+                df[col] = df[col].<span class="fn">astype</span>(<span class="fn">str</span>).<span class="fn">str.replace</span>(<span class="str">r"[$,]"</span>, <span class="str">""</span>, regex=<span class="kw">True</span>).<span class="fn">str.strip</span>()
+            df[col] = pd.<span class="fn">to_numeric</span>(df[col], errors=<span class="str">"coerce"</span>)
+    <span class="kw">return</span> df</code></pre>
+      </div>
+
+      <p><strong>What it does:</strong> Uses column names as hints to automatically convert columns to the right data type. A column called <code>order_date</code> should be a datetime, not a string. A column called <code>total_price</code> should be a number, not <code>"$1,500.00"</code>.</p>
+      <p><strong>Key lines:</strong></p>
+      <ul>
+        <li><code>any(k in col for k in ["date", "time"])</code> — Checks if the column name contains the word <code>date</code> or <code>time</code>. This is a smart keyword-based heuristic.</li>
+        <li><code>pd.to_datetime(..., errors="coerce")</code> — Converts a column to datetime. <code>errors="coerce"</code> means any value that can't be converted becomes <code>NaT</code> (Not a Time) instead of crashing the program.</li>
+        <li><code>.str.replace(r"[$,]", "", regex=True)</code> — Strips currency symbols and commas before converting to a number: <code>"$1,500.00"</code> → <code>"1500.00"</code>.</li>
+        <li><code>pd.to_numeric(..., errors="coerce")</code> — Converts to a number, turning unconvertible values into <code>NaN</code> instead of crashing.</li>
+      </ul>
+
+      <hr>
+
+      <!-- Block 6 -->
+      <h4 id="t-b6">Block 6 — Add Audit Columns</h4>
+
+      <div class="code-block-wrap">
+        <div class="code-block-header">
+          <span class="code-lang">python</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code><span class="kw">def</span> <span class="fn">add_audit_columns</span>(df, source_filename):
+    df[<span class="str">"loaded_at"</span>] = datetime.<span class="fn">utcnow</span>()
+    df[<span class="str">"source_file"</span>] = source_filename
+    <span class="kw">return</span> df</code></pre>
+      </div>
+
+      <p><strong>What it does:</strong> Adds two new columns to every row so you can always trace where the data came from and when it was processed.</p>
+      <p><strong>Key lines:</strong></p>
+      <ul>
+        <li><code>df["loaded_at"] = datetime.utcnow()</code> — Stamps every row with the current UTC timestamp. All rows in this batch get the same timestamp.</li>
+        <li><code>df["source_file"] = source_filename</code> — Stamps every row with the name of the CSV file it came from (e.g., <code>"sales_jan.csv"</code>).</li>
+      </ul>
+
+      <div class="callout callout-note">
+        <p><span class="callout-icon">🌍</span><strong>Why UTC?</strong> Using UTC (Coordinated Universal Time) avoids timezone confusion. If your pipeline runs in Lagos (WAT) but your database is read in London (GMT/BST), UTC timestamps are always unambiguous.</p>
+      </div>
+
+      <hr>
+
+      <!-- ================================================================
+           SECTION 4 — THE PIPELINE
+      ================================================================= -->
+      <h2 id="sec-pipeline"><span class="section-num">4.</span> Script 2: The Pipeline (<code>pipeline.py</code>)</h2>
+
+      <h3 id="p-why">The Why</h3>
+
+      <p>The pipeline is the <strong>factory floor manager</strong>. It knows where the raw files are, which ones have already been processed, and what to do with each new one. Its most important feature is <strong>idempotency</strong> — if you run it twice, it won't load the same file twice. It tracks what's been done in a metadata table.</p>
+
+      <p>Think of it like a postman who keeps a delivery log. Before delivering anything, he checks his log — if a parcel is already marked as delivered, he skips it.</p>
+
+      <h3 id="p-start">The Starting Point</h3>
+
+      <p><strong>Inputs:</strong></p>
+      <ul>
+        <li>A folder <code>data/raw/</code> containing CSV files</li>
+        <li>A SQLite database file <code>pipeline.db</code> (created automatically on first run)</li>
+      </ul>
+
+      <p><strong>Dependencies:</strong></p>
+
+      <div class="code-block-wrap">
+        <div class="code-block-header">
+          <span class="code-lang">python</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code><span class="kw">import</span> logging
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path
+<span class="kw">from</span> datetime <span class="kw">import</span> datetime, timezone
+<span class="kw">from</span> sqlalchemy <span class="kw">import</span> create_engine, text
+<span class="kw">from</span> transform <span class="kw">import</span> transform_dataframe   <span class="cm"># Our own Transformer script</span></code></pre>
+      </div>
+
+      <hr>
+
+      <h3 id="p-breakdown">Block-by-Block Breakdown</h3>
+
+      <!-- Pipeline Block 1 -->
+      <h4 id="p-b1">Block 1 — Logging Setup</h4>
+
+      <div class="code-block-wrap">
+        <div class="code-block-header">
+          <span class="code-lang">python</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code>logging.<span class="fn">basicConfig</span>(
+    level=logging.INFO,
+    format=<span class="str">"%(asctime)s  %(levelname)s  %(message)s"</span>,
+    handlers=[
+        logging.<span class="fn">FileHandler</span>(<span class="str">"pipeline.log"</span>),
+        logging.<span class="fn">StreamHandler</span>()
+    ]
+)
+logger = logging.<span class="fn">getLogger</span>(__name__)</code></pre>
+      </div>
+
+      <p><strong>What it does:</strong> Configures the logging system to write messages in two places at once: a file (<code>pipeline.log</code>) for a permanent record, and the terminal so you can watch it run live.</p>
+      <p><strong>Key lines:</strong></p>
+      <ul>
+        <li><code>logging.FileHandler("pipeline.log")</code> — Every log message is appended to this file.</li>
+        <li><code>logging.StreamHandler()</code> — Every log message is also printed to the terminal.</li>
+        <li><code>format="%(asctime)s %(levelname)s %(message)s"</code> — Each log line includes a timestamp, severity level (INFO/ERROR/WARNING), and the message itself.</li>
+      </ul>
+
+      <hr>
+
+      <!-- Pipeline Block 2 -->
+      <h4 id="p-b2">Block 2 — Configuration &amp; Database Connection</h4>
+
+      <div class="code-block-wrap">
+        <div class="code-block-header">
+          <span class="code-lang">python</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code>raw_data_path = <span class="fn">Path</span>(<span class="str">"data/raw"</span>)
+engine = <span class="fn">create_engine</span>(<span class="str">"sqlite:///pipeline.db"</span>)</code></pre>
+      </div>
+
+      <p><strong>What it does:</strong> Sets the two most important configuration values — where to find raw files, and where the database is.</p>
+      <p><strong>Key lines:</strong></p>
+      <ul>
+        <li><code>Path("data/raw")</code> — A <code>pathlib.Path</code> object. It's platform-safe (works on Windows, Mac, and Linux), unlike plain string paths with <code>\</code> or <code>/</code>.</li>
+        <li><code>create_engine("sqlite:///pipeline.db")</code> — SQLAlchemy creates a connection to a SQLite database. SQLite stores everything in a single file (<code>pipeline.db</code>). Three slashes (<code>///</code>) means a relative path from the current working directory.</li>
+      </ul>
+
+      <hr>
+
+      <!-- Pipeline Block 3 -->
+      <h4 id="p-b3">Block 3 — Create the Metadata Table</h4>
+
+      <div class="code-block-wrap">
+        <div class="code-block-header">
+          <span class="code-lang">python</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code><span class="kw">with</span> engine.<span class="fn">connect</span>() <span class="kw">as</span> conn:
+    conn.<span class="fn">execute</span>(<span class="fn">text</span>(<span class="str">"""
+        CREATE TABLE IF NOT EXISTS pipeline_metadata (
+            filename   TEXT        NOT NULL,
+            loaded_at  TIMESTAMP   NOT NULL,
+            row_count  INTEGER     NOT NULL,
+            status     TEXT        NOT NULL
+        )
+    """</span>))
+    conn.<span class="fn">commit</span>()
+    logger.<span class="fn">info</span>(<span class="str">"pipeline_metadata table ready"</span>)</code></pre>
+      </div>
+
+      <p><strong>What it does:</strong> Creates the tracking table in the database the first time the pipeline runs. On every run after that, <code>CREATE TABLE IF NOT EXISTS</code> does nothing (the table already exists), so this is safe to run repeatedly.</p>
+
+      <p><strong>The metadata table has four columns:</strong></p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Column</th><th>Type</th><th>Purpose</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>filename</code></td><td>TEXT</td><td>The name of the CSV file (e.g. <code>"sales_jan.csv"</code>)</td></tr>
+            <tr><td><code>loaded_at</code></td><td>TIMESTAMP</td><td>When it was processed</td></tr>
+            <tr><td><code>row_count</code></td><td>INTEGER</td><td>How many rows were loaded</td></tr>
+            <tr><td><code>status</code></td><td>TEXT</td><td><code>"success"</code> or <code>"failed"</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <hr>
+
+      <!-- Pipeline Block 4 -->
+      <h4 id="p-b4">Block 4 — Check Which Files Were Already Loaded</h4>
+
+      <div class="code-block-wrap">
+        <div class="code-block-header">
+          <span class="code-lang">python</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code><span class="kw">with</span> engine.<span class="fn">connect</span>() <span class="kw">as</span> conn:
+    result = conn.<span class="fn">execute</span>(
+        <span class="fn">text</span>(<span class="str">"SELECT filename FROM pipeline_metadata WHERE status = 'success'"</span>)
+    )
+    already_loaded = {row[<span class="num">0</span>] <span class="kw">for</span> row <span class="kw">in</span> result}
+
+logger.<span class="fn">info</span>(<span class="str">f"Files already loaded in previous runs: {len(already_loaded)}"</span>)</code></pre>
+      </div>
+
+      <p><strong>What it does:</strong> Queries the metadata table to get a set of all filenames that were previously processed successfully.</p>
+      <p><strong>Key lines:</strong></p>
+      <ul>
+        <li><code>WHERE status = 'success'</code> — Only looks at successful loads. Files that previously failed are not in this set, so they will be retried.</li>
+        <li><code>{row[0] for row in result}</code> — A <strong>set comprehension</strong> that builds a Python <code>set</code> from the query results. Sets have O(1) lookup time — checking <code>"file.csv" in already_loaded</code> is instant even with millions of entries.</li>
+      </ul>
+
+      <hr>
+
+      <!-- Pipeline Block 5 -->
+      <h4 id="p-b5">Block 5 — Scan for New Files</h4>
+
+      <div class="code-block-wrap">
+        <div class="code-block-header">
+          <span class="code-lang">python</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code>csv_files = <span class="fn">list</span>(raw_data_path.<span class="fn">glob</span>(<span class="str">"*.csv"</span>))
+
+<span class="kw">if not</span> csv_files:
+    logger.<span class="fn">warning</span>(<span class="str">"No CSV files found in data/raw/"</span>)
+    <span class="kw">return</span>
+
+new_files = [f <span class="kw">for</span> f <span class="kw">in</span> csv_files <span class="kw">if</span> f.name <span class="kw">not in</span> already_loaded]
+
+<span class="kw">if not</span> new_files:
+    logger.<span class="fn">info</span>(<span class="str">"No new CSV files to process — skipping run"</span>)
+    <span class="kw">return</span></code></pre>
+      </div>
+
+      <p><strong>What it does:</strong> Finds all CSV files in the raw folder, then filters out any that have already been loaded.</p>
+      <p><strong>Key lines:</strong></p>
+      <ul>
+        <li><code>raw_data_path.glob("*.csv")</code> — Lists all files matching the pattern <code>*.csv</code> in the folder. <code>glob</code> is a classic Unix pattern-matching tool.</li>
+        <li><code>if f.name not in already_loaded</code> — The filter step. Only keeps files whose name is NOT in the set of already-processed files.</li>
+        <li>Both <code>return</code> statements exit the function early and gracefully — no crashes, just a log message and a clean exit.</li>
+      </ul>
+
+      <hr>
+
+      <!-- Pipeline Block 6 -->
+      <h4 id="p-b6">Block 6 — Process Each New File</h4>
+
+      <div class="code-block-wrap">
+        <div class="code-block-header">
+          <span class="code-lang">python</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code><span class="kw">for</span> file <span class="kw">in</span> new_files:
+    table_name = <span class="fn">clean_table_name</span>(file)
+    logger.<span class="fn">info</span>(<span class="str">f"Processing: {file.name} -> table: '{table_name}'"</span>)
+
+    <span class="kw">try</span>:
+        df = pd.<span class="fn">read_csv</span>(file)
+        df = <span class="fn">transform_dataframe</span>(df, source_filename=file.name)
+        df.<span class="fn">to_sql</span>(name=table_name, con=engine, if_exists=<span class="str">"replace"</span>, index=<span class="kw">False</span>)
+
+        <span class="cm"># Record success in metadata</span>
+        <span class="kw">with</span> engine.<span class="fn">connect</span>() <span class="kw">as</span> conn:
+            conn.<span class="fn">execute</span>(<span class="fn">text</span>(<span class="str">"""
+                INSERT INTO pipeline_metadata (filename, loaded_at, row_count, status)
+                VALUES (:filename, :loaded_at, :row_count, :status)
+            """</span>), {
+                <span class="str">"filename"</span>: file.name,
+                <span class="str">"loaded_at"</span>: datetime.<span class="fn">now</span>(timezone.utc).<span class="fn">isoformat</span>(),
+                <span class="str">"row_count"</span>: <span class="fn">len</span>(df),
+                <span class="str">"status"</span>: <span class="str">"success"</span>
+            })
+            conn.<span class="fn">commit</span>()
+
+        success_count += <span class="num">1</span>
+
+    <span class="kw">except</span> <span class="cls">Exception</span> <span class="kw">as</span> e:
+        logger.<span class="fn">error</span>(<span class="str">f"  [FAILED] {file.name}: {e}"</span>)
+        <span class="cm"># Record failure in metadata (try/except in case even that fails)</span>
+        ...
+        error_count += <span class="num">1</span></code></pre>
+      </div>
+
+      <p><strong>What it does:</strong> The core loop — for each new CSV file, it reads it, transforms it, saves it to the database, and records the outcome.</p>
+      <p><strong>Key lines:</strong></p>
+      <ul>
+        <li><code>pd.read_csv(file)</code> — Reads the CSV into a pandas DataFrame.</li>
+        <li><code>transform_dataframe(df, source_filename=file.name)</code> — Sends the raw DataFrame to the Transformer and gets back a clean one.</li>
+        <li><code>df.to_sql(name=table_name, con=engine, if_exists="replace", index=False)</code> — Writes the cleaned DataFrame to a database table. <code>if_exists="replace"</code> means if a table with this name already exists, it will be dropped and recreated. <code>index=False</code> means the DataFrame's internal row numbers are not written as a column.</li>
+        <li><code>try / except Exception as e</code> — Wraps the entire file processing in error handling. If <em>anything</em> goes wrong, the error is logged and the loop continues to the next file instead of crashing the entire pipeline. This is critical for robustness.</li>
+      </ul>
+
+      <p><strong>The <code>clean_table_name</code> helper:</strong></p>
+
+      <div class="code-block-wrap">
+        <div class="code-block-header">
+          <span class="code-lang">python</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code><span class="kw">def</span> <span class="fn">clean_table_name</span>(file_path: <span class="cls">Path</span>) -> <span class="fn">str</span>:
+    <span class="kw">return</span> file_path.stem.<span class="fn">replace</span>(<span class="str">"-"</span>, <span class="str">"_"</span>).<span class="fn">replace</span>(<span class="str">" "</span>, <span class="str">"_"</span>).<span class="fn">lower</span>()</code></pre>
+      </div>
+
+      <ul>
+        <li><code>.stem</code> gives you the filename without the extension: <code>"sales-jan 2024.csv"</code> → <code>"sales-jan 2024"</code></li>
+        <li>After replacements: <code>"sales_jan_2024"</code> — a valid SQL table name.</li>
+      </ul>
+
+      <hr>
+
+      <!-- ================================================================
+           SECTION 5 — THE SCHEDULER
+      ================================================================= -->
+      <h2 id="sec-scheduler"><span class="section-num">5.</span> Script 3: The Scheduler (<code>scheduler.py</code>)</h2>
+
+      <h3 id="s-why">The Why</h3>
+
+      <p>A pipeline that only runs when you manually type a command is not very useful for automation. The Scheduler is what makes the system <strong>autonomous</strong> — it watches the clock and triggers the pipeline at the right moment, every time, without human intervention.</p>
+
+      <p>Think of it like a <strong>timer on your oven</strong>. You set it once, and it takes care of firing at the right time.</p>
+
+      <h3 id="s-start">The Starting Point</h3>
+
+      <p><strong>Input:</strong> Nothing from the user — it runs indefinitely until you stop it.</p>
+
+      <p><strong>Dependencies:</strong></p>
+
+      <div class="code-block-wrap">
+        <div class="code-block-header">
+          <span class="code-lang">python</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code><span class="kw">import</span> time      <span class="cm"># For the sleep interval</span>
+<span class="kw">import</span> logging   <span class="cm"># For log messages</span>
+<span class="kw">import</span> schedule  <span class="cm"># Third-party library: pip install schedule</span>
+<span class="kw">from</span> pipeline <span class="kw">import</span> run_pipeline  <span class="cm"># Our own pipeline script</span></code></pre>
+      </div>
+
+      <div class="callout callout-tip">
+        <p><span class="callout-icon">💡</span><strong>Note:</strong> <code>schedule</code> is a lightweight Python library for human-friendly job scheduling. Install it with <code>pip install schedule</code>.</p>
+      </div>
+
+      <hr>
+
+      <h3 id="s-breakdown">Block-by-Block Breakdown</h3>
+
+      <!-- Scheduler Block 1 -->
+      <h4 id="s-b1">Block 1 — The Wrapper Function</h4>
+
+      <div class="code-block-wrap">
+        <div class="code-block-header">
+          <span class="code-lang">python</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code><span class="kw">def</span> <span class="fn">run</span>():
+    <span class="str">"""Wrapper that runs the full pipeline and logs start/end."""</span>
+    logger.<span class="fn">info</span>(<span class="str">"Scheduled run starting..."</span>)
+    <span class="fn">run_pipeline</span>()
+    logger.<span class="fn">info</span>(<span class="str">"Scheduled run complete."</span>)</code></pre>
+      </div>
+
+      <p><strong>What it does:</strong> A thin wrapper around <code>run_pipeline()</code> that adds log messages at the start and end of each scheduled execution. This makes it easy to see in the logs exactly when a scheduled run began and ended.</p>
+
+      <p><strong>Why not call <code>run_pipeline()</code> directly?</strong> The <code>schedule</code> library needs a callable function with no required arguments to schedule. The wrapper also gives us a clean place to add future logic (e.g., sending an email notification when a run completes).</p>
+
+      <hr>
+
+      <!-- Scheduler Block 2 -->
+      <h4 id="s-b2">Block 2 — Define the Schedule</h4>
+
+      <div class="code-block-wrap">
+        <div class="code-block-header">
+          <span class="code-lang">python</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code><span class="cm"># Run every Monday at 08:00 AM</span>
+<span class="cm"># schedule.every().monday.at("08:00").do(run)</span>
+
+<span class="cm"># To test immediately, uncomment the line below:</span>
+schedule.<span class="fn">every</span>(<span class="num">1</span>).minutes.<span class="fn">do</span>(run)</code></pre>
+      </div>
+
+      <p><strong>What it does:</strong> Registers a job with the <code>schedule</code> library. The library keeps an internal list of pending jobs and checks if any are due each time <code>schedule.run_pending()</code> is called.</p>
+
+      <p><strong>Key lines:</strong></p>
+      <ul>
+        <li><code>schedule.every().monday.at("08:00").do(run)</code> — The production schedule. Tells the scheduler: "every Monday at 8:00 AM, call the <code>run</code> function". This line is commented out for now.</li>
+        <li><code>schedule.every(1).minutes.do(run)</code> — The testing schedule. Triggers every 1 minute so you can verify the pipeline works without waiting until Monday. Swap this out for the Monday line when deploying to production.</li>
+      </ul>
+
+      <p>The <code>schedule</code> library's API reads almost like English:</p>
+
+      <div class="code-block-wrap plain">
+        <div class="code-block-header">
+          <span class="code-lang">diagram</span>
+        </div>
+        <pre><code>schedule.every().monday.at("08:00").do(run)
+         └──────┘ └─────────────┘ └──────┘
+         "every"  "Monday at 8AM"  "call run()"</code></pre>
+      </div>
+
+      <hr>
+
+      <!-- Scheduler Block 3 -->
+      <h4 id="s-b3">Block 3 — The Infinite Loop</h4>
+
+      <div class="code-block-wrap">
+        <div class="code-block-header">
+          <span class="code-lang">python</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code>logger.<span class="fn">info</span>(<span class="str">"Scheduler started. Waiting for next Monday at 08:00..."</span>)
+
+<span class="kw">while</span> <span class="kw">True</span>:
+    schedule.<span class="fn">run_pending</span>()  <span class="cm"># Check if any job is due</span>
+    time.<span class="fn">sleep</span>(<span class="num">60</span>)          <span class="cm"># Wait 60 seconds before checking again</span></code></pre>
+      </div>
+
+      <p><strong>What it does:</strong> Keeps the script running forever, checking every 60 seconds whether any scheduled job is due to run.</p>
+      <p><strong>Key lines:</strong></p>
+      <ul>
+        <li><code>while True:</code> — An infinite loop. This is intentional — the scheduler should keep running until you manually stop it (Ctrl+C).</li>
+        <li><code>schedule.run_pending()</code> — Checks the internal job list and runs any job whose scheduled time has passed.</li>
+        <li><code>time.sleep(60)</code> — Pauses the script for 60 seconds before the next check. This prevents the loop from consuming 100% CPU while waiting.</li>
+      </ul>
+
+      <div class="callout callout-warn">
+        <p><span class="callout-icon">⚠️</span><strong>Important:</strong> Because the loop checks every 60 seconds and the production schedule fires at a specific minute (<code>"08:00"</code>), a job could potentially be triggered up to 59 seconds late. For most data pipelines, this is perfectly acceptable. If you need second-level precision, decrease <code>time.sleep(60)</code> to <code>time.sleep(1)</code>.</p>
+      </div>
+
+      <hr>
+
+      <!-- ================================================================
+           SECTION 6 — THE ENDPOINT
+      ================================================================= -->
+      <h2 id="sec-endpoint"><span class="section-num">6.</span> The Endpoint: Full System Flow</h2>
+
+      <p>Here is what happens from start to finish on a typical automated run:</p>
+
+      <h3 id="e-steps">Step-by-Step Execution</h3>
+
+      <div class="code-block-wrap plain">
+        <div class="code-block-header">
+          <span class="code-lang">execution flow</span>
+        </div>
+        <pre><code>1. [scheduler.py]
+   └── while True loop wakes up
+   └── schedule.run_pending() detects it's Monday 08:00
+   └── calls run() → which calls run_pipeline()
+
+2. [pipeline.py — run_pipeline()]
+   └── Connects to pipeline.db
+   └── Creates pipeline_metadata table (if not already there)
+   └── Queries metadata: "which files have already been loaded successfully?"
+   └── Scans data/raw/ for all *.csv files
+   └── Filters to only NEW files (not in the already-loaded set)
+
+   └── For each new file:
+       └── pd.read_csv() → raw DataFrame
+       └── calls transform_dataframe() ──────────────────────────┐
+                                                                  │
+3. [transform.py — transform_dataframe()]  ◄─────────────────────┘
+   └── clean_column_names()    → standardise headers
+   └── remove_duplicates()     → drop exact duplicate rows
+   └── handle_missing_values() → drop empty rows, fill blanks
+   └── fix_data_types()        → convert dates and numbers
+   └── add_audit_columns()     → stamp loaded_at and source_file
+   └── returns cleaned DataFrame ───────────────────────────────┐
+                                                                 │
+4. [pipeline.py — continuing]  ◄─────────────────────────────────┘
+   └── df.to_sql() → writes clean data to its own table in pipeline.db
+   └── Inserts SUCCESS record into pipeline_metadata
+   └── (On error: inserts FAILED record instead, continues to next file)
+
+5. [pipeline.py — summary]
+   └── Logs "X loaded, Y failed"
+   └── Returns to scheduler.py
+
+6. [scheduler.py]
+   └── Logs "Scheduled run complete."
+   └── Goes back to sleep for 60 seconds
+   └── ... waits until next scheduled trigger</code></pre>
+      </div>
+
+      <h3 id="e-db">What Ends Up in the Database</h3>
+
+      <p>After a successful run, your <code>pipeline.db</code> SQLite file contains:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Table</th><th>Contents</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>pipeline_metadata</code></td>
+              <td>One row per processed file (success or failure), with filename, timestamp, row count, and status</td>
+            </tr>
+            <tr>
+              <td><code>sales_jan_2024</code></td>
+              <td>The cleaned data from <code>sales_jan_2024.csv</code></td>
+            </tr>
+            <tr>
+              <td><code>sales_feb_2024</code></td>
+              <td>The cleaned data from <code>sales_feb_2024.csv</code></td>
+            </tr>
+            <tr>
+              <td><em>(one table per CSV file)</em></td>
+              <td>…</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="e-design">Key Design Decisions Summarised</h3>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Design Choice</th><th>Why It Matters</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Metadata table for tracking</td>
+              <td>Prevents the same file from being processed twice — the pipeline is safe to run repeatedly</td>
+            </tr>
+            <tr>
+              <td><code>try/except</code> around each file</td>
+              <td>One bad file doesn't crash the whole pipeline; other files are still processed</td>
+            </tr>
+            <tr>
+              <td><code>schedule</code> + <code>while True</code></td>
+              <td>Simple, dependency-light approach to automation without needing a full task scheduler like cron or Airflow</td>
+            </tr>
+            <tr>
+              <td>Transformer as a separate module</td>
+              <td>The cleaning logic is reusable — you can import and call <code>transform_dataframe</code> from any other script</td>
+            </tr>
+            <tr>
+              <td>UTC timestamps</td>
+              <td>Timezone-safe audit trail that works globally</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <hr>
+
+      <footer class="site-footer">End of Manual</footer>
+
+    </div><!-- /content -->
+  </main>
+</div><!-- /layout -->
+
+<!-- ======================================================================
+     BACK TO TOP BUTTON
+====================================================================== -->
+<button class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
+
+<!-- ======================================================================
+     JAVASCRIPT
+====================================================================== -->
+<script>
+  /* ── Theme Toggle ──────────────────────────────────────────────────── */
+  const html        = document.documentElement;
+  const themeToggle = document.getElementById('themeToggle');
+  const themeIcon   = document.getElementById('themeIcon');
+  const themeLabel  = document.getElementById('themeLabel');
+
+  function applyTheme(theme) {
+    html.setAttribute('data-theme', theme);
+    if (theme === 'dark') {
+      themeIcon.textContent  = '☀️';
+      themeLabel.textContent = 'Light';
+    } else {
+      themeIcon.textContent  = '🌙';
+      themeLabel.textContent = 'Dark';
+    }
+    try { localStorage.setItem('theme', theme); } catch(e) {}
+  }
+
+  // Load saved preference
+  (function () {
+    let saved = 'dark';
+    try { saved = localStorage.getItem('theme') || 'dark'; } catch(e) {}
+    applyTheme(saved);
+  })();
+
+  themeToggle.addEventListener('click', () => {
+    const current = html.getAttribute('data-theme');
+    applyTheme(current === 'dark' ? 'light' : 'dark');
+  });
+
+  /* ── Mobile TOC ────────────────────────────────────────────────────── */
+  const tocSidebar = document.getElementById('tocSidebar');
+  const tocOverlay = document.getElementById('tocOverlay');
+  const tocToggle  = document.getElementById('tocToggle');
+
+  function openToc()  { tocSidebar.classList.add('open'); tocOverlay.classList.add('open'); }
+  function closeToc() { tocSidebar.classList.remove('open'); tocOverlay.classList.remove('open'); }
+
+  tocToggle.addEventListener('click', () => {
+    tocSidebar.classList.contains('open') ? closeToc() : openToc();
+  });
+  tocOverlay.addEventListener('click', closeToc);
+
+  // Close on link click (mobile)
+  tocSidebar.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => {
+      if (window.innerWidth <= 900) closeToc();
+    });
+  });
+
+  /* ── Back to Top ───────────────────────────────────────────────────── */
+  const backToTop = document.getElementById('backToTop');
+
+  window.addEventListener('scroll', () => {
+    backToTop.classList.toggle('visible', window.scrollY > 400);
+  }, { passive: true });
+
+  backToTop.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  /* ── Active TOC Link on Scroll ─────────────────────────────────────── */
+  const tocLinks  = Array.from(tocSidebar.querySelectorAll('a[href^="#"]'));
+  const headings  = Array.from(document.querySelectorAll('h2[id], h3[id], h4[id]'));
+
+  function updateActiveToc() {
+    const scrollY  = window.scrollY;
+    const offset   = 80;
+    let   current  = null;
+
+    for (const h of headings) {
+      if (h.getBoundingClientRect().top + scrollY - offset <= scrollY) {
+        current = h.id;
+      }
+    }
+
+    tocLinks.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  }
+
+  window.addEventListener('scroll', updateActiveToc, { passive: true });
+  updateActiveToc();
+
+  /* ── Copy Code Buttons ─────────────────────────────────────────────── */
+  function copyCode(btn) {
+    const pre  = btn.closest('.code-block-wrap').querySelector('pre');
+    const text = pre ? pre.innerText : '';
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 2000);
+    }).catch(() => {
+      btn.textContent = 'Failed';
+      setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+    });
+  }
+</script>
+
+</body>
+</html>
