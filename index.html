@@ -678,7 +678,9 @@
     <li><a href="#top">Introduction</a></li>
     <li><a href="#sec-big-picture">1. The Big Picture</a></li>
     <li><a href="#sec-how-together">2. How the Scripts Work Together</a></li>
-    <li><a href="#sec-transformer">3. The Transformer</a></li>
+    <li><a href="#sec-uv-setup">3. Setting Up the uv Environment</a></li>
+    <li><a href="#sec-github-setup">4. Hosting the Project on GitHub</a></li>
+    <li><a href="#sec-transformer">5. The Transformer</a></li>
     <li class="toc-sub"><a href="#t-why">The Why</a></li>
     <li class="toc-sub"><a href="#t-start">Starting Point</a></li>
     <li class="toc-sub"><a href="#t-breakdown">Block-by-Block</a></li>
@@ -688,7 +690,7 @@
     <li class="toc-sub toc-sub2"><a href="#t-b4">Block 4 — Missing Values</a></li>
     <li class="toc-sub toc-sub2"><a href="#t-b5">Block 5 — Data Types</a></li>
     <li class="toc-sub toc-sub2"><a href="#t-b6">Block 6 — Audit Columns</a></li>
-    <li><a href="#sec-pipeline">4. The Pipeline</a></li>
+    <li><a href="#sec-pipeline">6. The Pipeline</a></li>
     <li class="toc-sub"><a href="#p-why">The Why</a></li>
     <li class="toc-sub"><a href="#p-start">Starting Point</a></li>
     <li class="toc-sub"><a href="#p-breakdown">Block-by-Block</a></li>
@@ -698,14 +700,14 @@
     <li class="toc-sub toc-sub2"><a href="#p-b4">Block 4 — Already Loaded</a></li>
     <li class="toc-sub toc-sub2"><a href="#p-b5">Block 5 — Scan Files</a></li>
     <li class="toc-sub toc-sub2"><a href="#p-b6">Block 6 — Process Loop</a></li>
-    <li><a href="#sec-scheduler">5. The Scheduler</a></li>
+    <li><a href="#sec-scheduler">7. The Scheduler</a></li>
     <li class="toc-sub"><a href="#s-why">The Why</a></li>
     <li class="toc-sub"><a href="#s-start">Starting Point</a></li>
     <li class="toc-sub"><a href="#s-breakdown">Block-by-Block</a></li>
     <li class="toc-sub toc-sub2"><a href="#s-b1">Block 1 — Wrapper</a></li>
     <li class="toc-sub toc-sub2"><a href="#s-b2">Block 2 — Schedule</a></li>
     <li class="toc-sub toc-sub2"><a href="#s-b3">Block 3 — Infinite Loop</a></li>
-    <li><a href="#sec-endpoint">6. Full System Flow</a></li>
+    <li><a href="#sec-endpoint">8. Full System Flow</a></li>
     <li class="toc-sub"><a href="#e-steps">Step-by-Step</a></li>
     <li class="toc-sub"><a href="#e-db">Database Output</a></li>
     <li class="toc-sub"><a href="#e-design">Design Decisions</a></li>
@@ -839,9 +841,164 @@
       <hr>
 
       <!-- ================================================================
-           SECTION 3 — THE TRANSFORMER
+           SECTION 3 — SETTING UP THE UV ENVIRONMENT
       ================================================================= -->
-      <h2 id="sec-transformer"><span class="section-num">3.</span> Script 1: The Transformer (<code>transform.py</code>)</h2>
+      <h2 id="sec-uv-setup"><span class="section-num">3.</span> Setting Up the <code>uv</code> Environment</h2>
+
+      <p><code>uv</code> is a fast, modern Python package and project manager. It replaces the need to manually manage <code>pip</code>, <code>venv</code>, and <code>requirements.txt</code> separately, handling all of that in a single, streamlined tool. For official documentation, visit: <a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener noreferrer">https://docs.astral.sh/uv/</a>.</p>
+
+      <h3>Step 1 — Install <code>uv</code></h3>
+
+      <p>Run the following command in your terminal to install <code>uv</code>:</p>
+
+      <div class="code-block-wrap">
+        <div class="code-block-header">
+          <span class="code-lang">bash</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code># On macOS and Linux:
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# On Windows (PowerShell):
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"</code></pre>
+      </div>
+
+      <h3>Step 2 — Initialise the Project</h3>
+
+      <p>Navigate to your project folder and initialise a new <code>uv</code> project. This creates a <code>pyproject.toml</code> file that tracks your project's metadata and dependencies:</p>
+
+      <div class="code-block-wrap">
+        <div class="code-block-header">
+          <span class="code-lang">bash</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code>uv init</code></pre>
+      </div>
+
+      <h3>Step 3 — Create a Virtual Environment</h3>
+
+      <p><code>uv</code> will automatically create and manage a virtual environment for you when you add packages. To create one explicitly:</p>
+
+      <div class="code-block-wrap">
+        <div class="code-block-header">
+          <span class="code-lang">bash</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code>uv venv</code></pre>
+      </div>
+
+      <h3>Step 4 — Add Project Dependencies</h3>
+
+      <p>Add the packages this project requires. <code>uv</code> installs them and records them in <code>pyproject.toml</code> automatically:</p>
+
+      <div class="code-block-wrap">
+        <div class="code-block-header">
+          <span class="code-lang">bash</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code>uv add pandas sqlalchemy schedule</code></pre>
+      </div>
+
+      <h3>Step 5 — Run Your Scripts</h3>
+
+      <p>Use <code>uv run</code> to execute any script inside the managed environment — no manual activation required:</p>
+
+      <div class="code-block-wrap">
+        <div class="code-block-header">
+          <span class="code-lang">bash</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code>uv run scheduler.py</code></pre>
+      </div>
+
+      <div class="callout callout-tip">
+        <p><span class="callout-icon">💡</span><strong>Tip:</strong> You can also sync all dependencies from an existing <code>pyproject.toml</code> (for example, after cloning from GitHub) with <code>uv sync</code>. This makes project setup for a new contributor as simple as cloning and running one command.</p>
+      </div>
+
+      <hr>
+
+      <!-- ================================================================
+           SECTION 4 — SETTING UP GITHUB
+      ================================================================= -->
+      <h2 id="sec-github-setup"><span class="section-num">4.</span> Hosting the Project on GitHub</h2>
+
+      <p>GitHub is a platform for hosting code, tracking changes with Git, and collaborating with others. Hosting this project on GitHub means your work is backed up, version-controlled, and easy to share or deploy from.</p>
+
+      <h3>Step 1 — Initialise a Local Git Repository</h3>
+
+      <p>Inside your project folder, initialise Git to start tracking changes:</p>
+
+      <div class="code-block-wrap">
+        <div class="code-block-header">
+          <span class="code-lang">bash</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code>git init</code></pre>
+      </div>
+
+      <h3>Step 2 — Create a <code>.gitignore</code> File</h3>
+
+      <p>Before adding files, create a <code>.gitignore</code> to exclude files that should not be committed — such as the virtual environment folder, the database file, and log files:</p>
+
+      <div class="code-block-wrap">
+        <div class="code-block-header">
+          <span class="code-lang">bash (create .gitignore)</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code>.venv/
+__pycache__/
+*.pyc
+pipeline.db
+pipeline.log
+data/raw/</code></pre>
+      </div>
+
+      <h3>Step 3 — Stage and Commit Your Files</h3>
+
+      <p>Add all project files to the staging area and make your first commit:</p>
+
+      <div class="code-block-wrap">
+        <div class="code-block-header">
+          <span class="code-lang">bash</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code>git add .
+git commit -m "Initial commit: ETL pipeline project"</code></pre>
+      </div>
+
+      <h3>Step 4 — Create a Repository on GitHub</h3>
+
+      <ol>
+        <li>Go to <a href="https://github.com" target="_blank" rel="noopener noreferrer">github.com</a> and sign in (or create a free account).</li>
+        <li>Click the <strong>+</strong> icon in the top-right corner and select <strong>New repository</strong>.</li>
+        <li>Give the repository a name (e.g., <code>etl-pipeline</code>), leave it public or private as preferred, and click <strong>Create repository</strong>.</li>
+        <li>Do <strong>not</strong> initialise the repository with a README — your local project already has commits.</li>
+      </ol>
+
+      <h3>Step 5 — Push Your Code to GitHub</h3>
+
+      <p>Connect your local repository to the one you just created on GitHub, then push your code:</p>
+
+      <div class="code-block-wrap">
+        <div class="code-block-header">
+          <span class="code-lang">bash</span>
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        </div>
+        <pre><code>git remote add origin https://github.com/YOUR_USERNAME/etl-pipeline.git
+git branch -M main
+git push -u origin main</code></pre>
+      </div>
+
+      <div class="callout callout-note">
+        <p><span class="callout-icon">📝</span><strong>Note:</strong> Replace <code>YOUR_USERNAME</code> with your actual GitHub username and <code>etl-pipeline</code> with the name you chose for your repository. After the first push, future pushes only require <code>git push</code>.</p>
+      </div>
+
+      <hr>
+
+      <!-- ================================================================
+           SECTION 5 — THE TRANSFORMER
+      ================================================================= -->
+      <h2 id="sec-transformer"><span class="section-num">5.</span> Script 1: The Transformer (<code>transform.py</code>)</h2>
 
       <!-- The Why -->
       <h3 id="t-why">The Why</h3>
@@ -869,7 +1026,17 @@
         </div>
         <pre><code><span class="kw">import</span> logging       <span class="cm"># For writing progress messages to the log</span>
 <span class="kw">import</span> pandas <span class="kw">as</span> pd  <span class="cm"># The core data manipulation library</span>
-<span class="kw">from</span> datetime <span class="kw">import</span> datetime  <span class="cm"># For timestamping the audit column</span></code></pre>
+<span class="kw">from</span> datetime <span class="kw">import</span> datetime  <span class="cm"># For timestamping the audit column</span>
+
+logging.<span class="fn">basicConfig</span>(
+    level=logging.INFO,
+    format=<span class="str">"%(asctime)s  %(levelname)s  %(message)s"</span>,
+    handlers=[
+        logging.<span class="fn">FileHandler</span>(<span class="str">"pipeline.log"</span>),
+        logging.<span class="fn">StreamHandler</span>()
+    ]
+)
+logger = logging.<span class="fn">getLogger</span>(__name__)</code></pre>
       </div>
 
       <hr>
@@ -1055,7 +1222,7 @@
       <!-- ================================================================
            SECTION 4 — THE PIPELINE
       ================================================================= -->
-      <h2 id="sec-pipeline"><span class="section-num">4.</span> Script 2: The Pipeline (<code>pipeline.py</code>)</h2>
+      <h2 id="sec-pipeline"><span class="section-num">6.</span> Script 2: The Pipeline (<code>pipeline.py</code>)</h2>
 
       <h3 id="p-why">The Why</h3>
 
@@ -1307,7 +1474,7 @@ new_files = [f <span class="kw">for</span> f <span class="kw">in</span> csv_file
       <!-- ================================================================
            SECTION 5 — THE SCHEDULER
       ================================================================= -->
-      <h2 id="sec-scheduler"><span class="section-num">5.</span> Script 3: The Scheduler (<code>scheduler.py</code>)</h2>
+      <h2 id="sec-scheduler"><span class="section-num">7.</span> Script 3: The Scheduler (<code>scheduler.py</code>)</h2>
 
       <h3 id="s-why">The Why</h3>
 
@@ -1429,7 +1596,7 @@ schedule.<span class="fn">every</span>(<span class="num">1</span>).minutes.<span
       <!-- ================================================================
            SECTION 6 — THE ENDPOINT
       ================================================================= -->
-      <h2 id="sec-endpoint"><span class="section-num">6.</span> The Endpoint: Full System Flow</h2>
+      <h2 id="sec-endpoint"><span class="section-num">8.</span> The Endpoint: Full System Flow</h2>
 
       <p>Here is what happens from start to finish on a typical automated run:</p>
 
